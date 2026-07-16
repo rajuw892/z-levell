@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>z-level Workspace</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-family: 'Material Symbols Outlined', sans-serif;
+            font-size: 20px;
+            font-weight: 300;
+            display: inline-block;
+            line-height: 1;
+            -webkit-font-smoothing: antialiased;
+        }
+        
+        body {
+            background-color: #0b0e14;
+            color: #e1e2eb;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        /* Subtle grid background */
+        .grid-canvas {
+            background-size: 32px 32px;
+            background-image: linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+        }
+
+        /* Glassmorphism utilities */
+        .glass-panel {
+            background: rgba(25, 28, 34, 0.6);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .glass-card {
+            background: rgba(30, 35, 45, 0.4);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .glass-card:hover {
+            border-color: rgba(255, 255, 255, 0.12);
+            background: rgba(35, 40, 50, 0.6);
+            transform: translateY(-2px);
+        }
+
+        .glass-card.active {
+            border-color: #a078ff;
+            background: linear-gradient(145deg, rgba(160, 120, 255, 0.08), rgba(109, 59, 215, 0.03));
+            box-shadow: 0 8px 30px rgba(160, 120, 255, 0.15), inset 0 0 0 1px rgba(160, 120, 255, 0.4);
+        }
+
+        /* Micro-glows */
+        .glow-accent {
+            position: relative;
+        }
+        .glow-accent::before {
+            content: '';
+            position: absolute;
+            top: -1px;
+            left: 20%;
+            right: 20%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(208, 188, 255, 0.8), transparent);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+        .glow-accent:hover::before, .glow-accent.active::before {
+            opacity: 1;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* AI Prompt Input Animation */
+        @keyframes pulse-border {
+            0% { border-color: rgba(160, 120, 255, 0.2); box-shadow: 0 0 0 rgba(160, 120, 255, 0); }
+            50% { border-color: rgba(160, 120, 255, 0.6); box-shadow: 0 0 20px rgba(160, 120, 255, 0.15); }
+            100% { border-color: rgba(160, 120, 255, 0.2); box-shadow: 0 0 0 rgba(160, 120, 255, 0); }
+        }
+        .ai-input:focus-within {
+            animation: pulse-border 3s infinite;
+            border-color: rgba(160, 120, 255, 0.5);
+            background: rgba(30, 35, 45, 0.7);
+        }
+        
+        /* Empty State Floating Animation */
+        @keyframes float1 { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-12px) rotate(-1deg); } }
+        @keyframes float2 { 0%, 100% { transform: translateY(0) rotate(1deg) scale(1.02); } 50% { transform: translateY(-15px) rotate(2deg) scale(1.04); } }
+        @keyframes float3 { 0%, 100% { transform: translateY(0) rotate(5deg); } 50% { transform: translateY(-8px) rotate(4deg); } }
+        
+        .float-1 { animation: float1 8s ease-in-out infinite; }
+        .float-2 { animation: float2 9s ease-in-out infinite 0.5s; z-index: 10; }
+        .float-3 { animation: float3 10s ease-in-out infinite 1s; }
+
+        @keyframes aura-pulse {
+            0%, 100% { opacity: 0.4; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(1.1); }
+        }
+        .aura-glow {
+            animation: aura-pulse 8s ease-in-out infinite;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "outline": "#958ea0",
+                        "surface-container-high": "#272a31",
+                        "inverse-surface": "#e1e2eb",
+                        "outline-variant": "#494454",
+                        "primary": "#d0bcff",
+                        "error-container": "#93000a",
+                        "tertiary-fixed-dim": "#ffb869",
+                        "on-surface-variant": "#cbc3d7",
+                        "secondary-fixed-dim": "#adc6ff",
+                        "surface": "#10131a",
+                        "inverse-on-surface": "#2e3037",
+                        "on-error-container": "#ffdad6",
+                        "tertiary": "#ffb869",
+                        "inverse-primary": "#6d3bd7",
+                        "surface-variant": "#32353c",
+                        "secondary": "#adc6ff",
+                        "on-primary": "#3c0091",
+                        "on-error": "#690005",
+                        "secondary-fixed": "#d8e2ff",
+                        "surface-dim": "#10131a",
+                        "primary-container": "#a078ff",
+                        "error": "#ffb4ab",
+                        "on-tertiary-fixed": "#2c1700",
+                        "surface-container": "#1d2026",
+                        "on-secondary": "#002e6a",
+                        "surface-tint": "#d0bcff",
+                        "tertiary-container": "#ca801e",
+                        "secondary-container": "#0566d9",
+                        "surface-container-lowest": "#0b0e14",
+                        "on-tertiary": "#482900",
+                        "background": "#10131a",
+                        "primary-fixed": "#e9ddff",
+                        "on-primary-fixed-variant": "#5516be",
+                        "on-background": "#e1e2eb",
+                        "on-secondary-container": "#e6ecff",
+                        "on-surface": "#e1e2eb",
+                        "on-tertiary-fixed-variant": "#673d00",
+                        "tertiary-fixed": "#ffdcbb",
+                        "primary-fixed-dim": "#d0bcff",
+                        "surface-bright": "#363940",
+                        "surface-container-highest": "#32353c",
+                        "on-tertiary-container": "#3f2300",
+                        "on-primary-container": "#340080",
+                        "on-primary-fixed": "#23005c",
+                        "on-secondary-fixed-variant": "#004395",
+                        "surface-container-low": "#191c22",
+                        "on-secondary-fixed": "#001a42"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "2xl": "1rem",
+                        "3xl": "1.5rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "stack-xs": "4px",
+                        "gutter": "24px",
+                        "margin-desktop": "40px",
+                        "container-max": "1440px",
+                        "stack-md": "16px",
+                        "margin-mobile": "16px",
+                        "stack-sm": "8px",
+                        "stack-lg": "32px"
+                    },
+                    "fontFamily": {
+                        "display-xl": ["Geist", "sans-serif"],
+                        "headline-lg": ["Geist", "sans-serif"],
+                        "label-sm": ["Geist", "sans-serif"],
+                        "headline-lg-mobile": ["Geist", "sans-serif"],
+                        "title-md": ["Geist", "sans-serif"],
+                        "mono-code": ["jetbrainsMono", "monospace"],
+                        "body-base": ["Inter", "sans-serif"]
+                    },
+                    "fontSize": {
+                        "display-xl": ["48px", { "lineHeight": "1.1", "letterSpacing": "-0.04em", "fontWeight": "700" }],
+                        "headline-lg": ["32px", { "lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+                        "label-sm": ["13px", { "lineHeight": "1", "letterSpacing": "0.02em", "fontWeight": "500" }],
+                        "headline-lg-mobile": ["24px", { "lineHeight": "1.2", "fontWeight": "600" }],
+                        "title-md": ["18px", { "lineHeight": "1.5", "fontWeight": "500" }],
+                        "mono-code": ["14px", { "lineHeight": "1.5", "fontWeight": "400" }],
+                        "body-base": ["15px", { "lineHeight": "1.6", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="h-screen w-screen flex flex-col font-body-base bg-surface-container-lowest text-on-surface overflow-hidden">
+<!-- TopNavBar -->
+<header class="flex justify-between items-center px-6 py-4 w-full glass-panel border-b border-white/5 h-[72px] shrink-0 z-50 relative">
+<!-- Brand/Logo -->
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-container via-inverse-primary to-primary flex items-center justify-center text-white shadow-[0_0_20px_rgba(160,120,255,0.4)]">
+<span class="material-symbols-outlined text-[24px]" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+</div>
+<span class="font-headline-lg text-[22px] font-bold text-on-surface tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white to-white/70">z-level</span>
+<span class="ml-2 px-2.5 py-1 rounded-full bg-surface-variant/80 text-on-surface-variant font-label-sm text-[11px] uppercase tracking-wider border border-white/5">Free</span>
+</div>
+<!-- Segmented Control (Preview/Pipeline) -->
+<div class="absolute left-1/2 -translate-x-1/2 flex items-center bg-surface-container/80 rounded-xl p-1.5 border border-white/5 shadow-inner backdrop-blur-xl">
+<button class="flex items-center gap-2 px-5 py-2 rounded-lg bg-surface-bright/80 text-on-surface text-sm font-medium shadow-[0_2px_8px_rgba(0,0,0,0.2)] border border-white/10 transition-all">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+                Preview
+            </button>
+<button class="flex items-center gap-2 px-5 py-2 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-variant/50 text-sm font-medium transition-colors">
+<span class="material-symbols-outlined text-[18px]">account_tree</span>
+                Pipeline
+            </button>
+</div>
+<!-- Right Actions -->
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-1 bg-surface-container/80 backdrop-blur-xl rounded-xl p-1.5 border border-white/5">
+<button class="p-2 rounded-lg bg-surface-variant text-primary shadow-sm" title="16:9 Aspect Ratio">
+<span class="material-symbols-outlined text-[20px]">desktop_windows</span>
+</button>
+<button class="p-2 rounded-lg text-on-surface-variant hover:bg-surface-variant hover:text-on-surface transition-colors" title="9:16 Aspect Ratio">
+<span class="material-symbols-outlined text-[20px]">smartphone</span>
+</button>
+</div>
+<button class="flex items-center gap-2 bg-primary/10 hover:bg-primary/20 text-primary border border-primary/30 px-5 py-2.5 rounded-xl font-medium text-sm transition-all shadow-[0_0_15px_rgba(208,188,255,0.15)] hover:shadow-[0_0_20px_rgba(208,188,255,0.25)]">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+                Edit Content
+            </button>
+</div>
+</header>
+<div class="flex flex-1 overflow-hidden relative">
+<!-- SideNavBar -->
+<aside class="fixed left-0 top-[72px] h-[calc(100vh-72px)] w-[320px] flex flex-col bg-surface-container-low/60 backdrop-blur-2xl border-r border-white/5 z-40 overflow-y-auto p-5 gap-4">
+<!-- Atmospheric Side Glow -->
+<div class="absolute top-0 left-[-100px] w-[300px] h-[300px] bg-secondary/10 rounded-full blur-[80px] pointer-events-none"></div>
+<!-- Project Selector Dropdown Mock -->
+<button class="flex items-center justify-between w-full p-3.5 rounded-2xl glass-card text-left mb-2 group relative z-10">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-surface-variant/80 flex items-center justify-center border border-white/5 shadow-inner">
+<span class="material-symbols-outlined text-primary text-[20px]">folder</span>
+</div>
+<div>
+<div class="text-sm font-medium text-on-surface group-hover:text-primary transition-colors">New Project</div>
+<div class="text-[11.5px] text-primary/80 flex items-center gap-1 mt-0.5 font-medium">
+<span class="material-symbols-outlined text-[14px]">biotech</span>
+                            Brand DNA Active
+                        </div>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant">expand_more</span>
+</button>
+<!-- Header -->
+<div class="px-2 mt-2 mb-2 relative z-10">
+<h2 class="font-headline-lg text-[26px] font-bold text-on-surface mb-2 tracking-tight">Start here</h2>
+<p class="text-[14.5px] text-on-surface-variant leading-relaxed">Choose a template to begin or describe your idea to generate a fresh start.</p>
+</div>
+<!-- Templates List -->
+<div class="flex flex-col gap-3 relative z-10">
+<div class="text-[11px] uppercase tracking-wider font-bold text-on-surface-variant/60 px-2 flex items-center gap-2 mb-1">
+<span class="material-symbols-outlined text-[16px] text-tertiary">bolt</span>
+                    Try one of these
+                </div>
+<!-- Template Card: SaaS Landing (Active) -->
+<button class="glass-card active p-4 rounded-2xl text-left w-full flex items-start gap-4 group relative overflow-hidden" style="border-color: rgba(208, 188, 255, 0.5); box-shadow: rgba(208, 188, 255, 0.2) 0px 8px 24px, rgba(208, 188, 255, 0.4) 0px 0px 0px 1px inset;">
+<div class="absolute top-0 right-0 bg-gradient-to-bl from-primary/30 to-primary/10 text-primary text-[10px] px-2.5 py-1.5 rounded-bl-xl font-bold tracking-wider backdrop-blur-md border-b border-l border-primary/20">POPULAR</div>
+<div class="w-11 h-11 rounded-xl bg-surface-container border border-white/10 flex items-center justify-center shrink-0 shadow-[0_4px_12px_rgba(0,0,0,0.2)]">
+<span class="material-symbols-outlined text-primary text-[22px]">rocket_launch</span>
+</div>
+<div>
+<div class="font-semibold text-on-surface mb-1.5 text-[15px] group-hover:text-primary transition-colors">SaaS landing</div>
+<div class="text-[13px] text-on-surface-variant leading-relaxed line-clamp-2">A high-conversion SaaS analytics platform template with hero, features, and pricing.</div>
+</div>
+</button>
+<!-- Template Card: AI Product -->
+<button class="glass-card p-4 rounded-2xl text-left w-full flex items-start gap-4 group glow-accent">
+<div class="w-11 h-11 rounded-xl bg-surface-container border border-white/5 flex items-center justify-center shrink-0 shadow-inner">
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-secondary transition-colors text-[22px]">auto_awesome</span>
+</div>
+<div>
+<div class="font-medium text-on-surface mb-1.5 text-[15px] group-hover:text-secondary transition-colors">AI product</div>
+<div class="text-[13px] text-on-surface-variant leading-relaxed line-clamp-2">An AI writing assistant interface for marketing teams. Includes chat UI.</div>
+</div>
+</button>
+<!-- Template Card: Mobile App -->
+<button class="glass-card p-4 rounded-2xl text-left w-full flex items-start gap-4 group glow-accent">
+<div class="w-11 h-11 rounded-xl bg-surface-container border border-white/5 flex items-center justify-center shrink-0 shadow-inner">
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-tertiary transition-colors text-[22px]">stay_current_portrait</span>
+</div>
+<div>
+<div class="font-medium text-on-surface mb-1.5 text-[15px] group-hover:text-tertiary transition-colors">Mobile app</div>
+<div class="text-[13px] text-on-surface-variant leading-relaxed line-clamp-2">A fitness tracking mobile app landing page. Features app store badges and phone mockups.</div>
+</div>
+</button>
+<!-- Template Card: Product Launch -->
+<button class="glass-card p-4 rounded-2xl text-left w-full flex items-start gap-4 group glow-accent relative overflow-hidden">
+<div class="absolute top-0 right-0 bg-secondary/20 text-secondary text-[10px] px-2.5 py-1.5 rounded-bl-xl font-bold tracking-wider backdrop-blur-md border-b border-l border-secondary/20">NEW</div>
+<div class="w-11 h-11 rounded-xl bg-surface-container border border-white/5 flex items-center justify-center shrink-0 shadow-inner">
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary transition-colors text-[22px]">campaign</span>
+</div>
+<div>
+<div class="font-medium text-on-surface mb-1.5 text-[15px] group-hover:text-primary transition-colors">Product launch</div>
+<div class="text-[13px] text-on-surface-variant leading-relaxed line-clamp-2">A sleek hardware product launch page — smart home hub style.</div>
+</div>
+</button>
+</div>
+<div class="mt-auto pt-4 relative z-10">
+<button class="w-full py-3 px-4 rounded-xl bg-surface-variant/40 hover:bg-surface-variant/80 text-on-surface-variant hover:text-on-surface text-sm font-semibold transition-all flex items-center justify-center gap-2 border border-white/5 shadow-inner backdrop-blur-md">
+<span class="material-symbols-outlined text-[20px]">grid_view</span>
+                    Browse all templates
+                </button>
+</div>
+</aside>
+<!-- Main Workspace Area -->
+<main class="ml-[320px] flex-1 h-[calc(100vh-72px)] relative grid-canvas flex flex-col items-center justify-center">
+<!-- Atmospheric Glow -->
+<div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] rounded-full blur-[120px] pointer-events-none mix-blend-screen aura-glow bg-gradient-to-tr from-primary/10 via-secondary/10 to-transparent"></div>
+<div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] bg-primary/10 rounded-full blur-[80px] pointer-events-none mix-blend-screen"></div>
+<!-- Empty State / Lovable Graphic -->
+<div class="relative w-full max-w-2xl flex flex-col items-center justify-center z-10 -mt-24 pointer-events-none">
+<!-- Floating Glassy UI Cards -->
+<div class="relative w-[440px] h-[280px] mb-14">
+<!-- Background Card (Footer) -->
+<div class="absolute top-6 left-6 right-[-6px] bottom-[-6px] rounded-3xl glass-panel opacity-60 float-3 border border-white/5 shadow-xl bg-surface-container/60">
+<div class="p-5 flex flex-col gap-3 h-full justify-end">
+<div class="h-2.5 w-1/3 bg-surface-variant rounded-full"></div>
+<div class="flex gap-2.5">
+<div class="h-2.5 w-10 bg-surface-variant rounded-full"></div>
+<div class="h-2.5 w-10 bg-surface-variant rounded-full"></div>
+</div>
+</div>
+</div>
+<!-- Middle Card (Pricing) -->
+<div class="absolute top-[-15px] left-[-25px] right-10 bottom-6 rounded-3xl glass-panel opacity-85 float-1 border border-primary/20 shadow-2xl bg-surface-container/80 backdrop-blur-2xl">
+<div class="p-7 flex gap-5 h-full items-center justify-center">
+<div class="w-1/3 h-3/4 rounded-2xl bg-surface-variant/40 border border-white/5 p-3 flex flex-col gap-3">
+<div class="h-2.5 w-1/2 bg-surface-variant rounded-full"></div>
+<div class="h-5 w-3/4 bg-primary/20 rounded-full mt-3"></div>
+<div class="h-1.5 w-full bg-surface-variant rounded-full mt-auto"></div>
+</div>
+<div class="w-1/3 h-full rounded-2xl bg-gradient-to-b from-primary/10 to-transparent border border-primary/30 p-3 flex flex-col gap-3 relative overflow-hidden shadow-[0_8px_32px_rgba(208,188,255,0.15)]">
+<div class="absolute top-0 right-0 bg-primary px-2 py-0.5 text-[7px] font-bold text-white rounded-bl-lg">PRO</div>
+<div class="h-2.5 w-1/2 bg-primary/50 rounded-full"></div>
+<div class="h-5 w-3/4 bg-primary/40 rounded-full mt-3"></div>
+<div class="h-1.5 w-full bg-primary/30 rounded-full mt-auto"></div>
+<div class="h-5 w-full bg-primary/20 rounded-lg mt-1.5"></div>
+</div>
+</div>
+</div>
+<!-- Foreground Card (Hero) -->
+<div class="absolute top-10 left-16 right-[-25px] bottom-[-25px] rounded-3xl glass-card float-2 border border-white/10 shadow-[0_24px_48px_rgba(0,0,0,0.5)] bg-[#1e232d]/90 backdrop-blur-3xl">
+<div class="p-8 flex flex-col items-center justify-center h-full text-center gap-4">
+<div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary via-inverse-primary to-secondary opacity-90 mb-3 shadow-[0_0_30px_rgba(208,188,255,0.4)] flex items-center justify-center border border-white/20">
+<span class="material-symbols-outlined text-white text-[28px]">view_quilt</span>
+</div>
+<div class="h-3.5 w-3/4 bg-on-surface/90 rounded-full"></div>
+<div class="h-2.5 w-5/6 bg-on-surface-variant/70 rounded-full"></div>
+<div class="h-2.5 w-1/2 bg-on-surface-variant/70 rounded-full"></div>
+<div class="h-8 w-28 bg-primary rounded-full mt-3 shadow-[0_4px_16px_rgba(208,188,255,0.5)]"></div>
+</div>
+</div>
+</div>
+<div class="text-center">
+<h1 class="font-headline-lg text-[32px] font-bold text-on-surface mb-3 tracking-tight bg-clip-text text-transparent bg-gradient-to-b from-white to-white/60">Build your vision</h1>
+<p class="text-on-surface-variant text-[15px] max-w-md mx-auto leading-relaxed">Hero frames, motion, and your live site surface here. Describe your product idea below to begin.</p>
+</div>
+</div>
+<!-- Bottom Prompt Bar Area -->
+<div class="absolute bottom-0 left-0 right-0 p-8 flex justify-center z-20 pointer-events-auto bg-gradient-to-t from-surface-container-lowest via-surface-container-lowest/90 to-transparent pb-12">
+<div class="w-full max-w-3xl glass-card rounded-3xl p-2.5 border border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.4)] relative overflow-visible ai-input transition-all duration-300">
+<!-- Floating Labels / Settings above input -->
+<div class="absolute -top-12 left-2 flex gap-2">
+<button class="px-4 py-2 rounded-xl glass-panel text-[13px] font-semibold text-on-surface flex items-center gap-2 hover:bg-surface-variant/80 transition-colors border border-white/10 shadow-lg bg-surface-container-high/90 backdrop-blur-xl">
+<span class="material-symbols-outlined text-[16px] text-primary">construction</span>
+                            Build Mode
+                            <span class="material-symbols-outlined text-[16px] text-on-surface-variant opacity-70">expand_more</span>
+</button>
+<button class="px-4 py-2 rounded-xl glass-panel text-[13px] font-semibold text-on-surface flex items-center gap-2 hover:bg-surface-variant/80 transition-colors border border-white/10 shadow-lg bg-surface-container-high/90 backdrop-blur-xl">
+<span class="material-symbols-outlined text-[16px] text-secondary">model_training</span>
+                            GPT-4o
+                            <span class="material-symbols-outlined text-[16px] text-on-surface-variant opacity-70">expand_more</span>
+</button>
+</div>
+<!-- Main Input Area -->
+<div class="flex items-end gap-3 bg-surface-container-lowest/60 rounded-2xl p-2.5 border border-white/5 shadow-inner">
+<button class="p-3.5 rounded-xl hover:bg-surface-variant/80 text-on-surface-variant hover:text-on-surface transition-colors shrink-0 mb-1 border border-transparent hover:border-white/5">
+<span class="material-symbols-outlined text-[24px]">add</span>
+</button>
+<div class="flex-1 min-h-[72px] relative">
+<textarea class="w-full h-full min-h-[72px] max-h-[240px] bg-transparent border-none focus:ring-0 text-on-surface placeholder-on-surface-variant/50 resize-none py-3.5 px-3 text-[16px] leading-relaxed block" placeholder="What are we building today? Describe your idea and I'll handle the rest..." style="scrollbar-width: none;"></textarea>
+<!-- Token Counter / Status -->
+<div class="absolute bottom-2 right-3 text-[11px] text-on-surface-variant/40 font-mono-code font-medium">
+                                ~748 cr
+                            </div>
+</div>
+<button class="p-3.5 rounded-xl bg-gradient-to-br from-primary-container via-inverse-primary to-primary text-white shadow-[0_0_24px_rgba(160,120,255,0.5)] hover:shadow-[0_0_36px_rgba(160,120,255,0.7)] hover:-translate-y-0.5 transition-all shrink-0 mb-1 flex items-center justify-center border border-white/20">
+<span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">arrow_upward</span>
+</button>
+</div>
+</div>
+</div>
+</main>
+</div>
+</body></html>

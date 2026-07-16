@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Z-Level | Spatial Web Architect</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700;900&amp;family=Manrope:wght@200;300;400;500;600;700;800&amp;family=Inter:wght@100;200;300;400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "tertiary-fixed-dim": "#00dbe9",
+                        "surface-bright": "#3a393a",
+                        "on-error-container": "#ffdad6",
+                        "error": "#ffb4ab",
+                        "surface-container-highest": "#353436",
+                        "tertiary": "#00dbe9",
+                        "outline": "#8e90a2",
+                        "inverse-primary": "#124af0",
+                        "on-error": "#690005",
+                        "secondary-container": "#7200f4",
+                        "on-secondary-container": "#dcc8ff",
+                        "on-primary-container": "#efefff",
+                        "inverse-surface": "#e5e2e3",
+                        "on-surface-variant": "#c4c5d9",
+                        "on-primary": "#002388",
+                        "on-primary-fixed": "#001356",
+                        "surface-container-lowest": "#0e0e0f",
+                        "surface-variant": "#353436",
+                        "surface-tint": "#b8c3ff",
+                        "error-container": "#93000a",
+                        "tertiary-container": "#007981",
+                        "primary-container": "#2e5bff",
+                        "on-background": "#e5e2e3",
+                        "on-tertiary": "#00363a",
+                        "surface-container-high": "#2a2a2b",
+                        "primary-fixed": "#dde1ff",
+                        "secondary-fixed": "#ebddff",
+                        "on-tertiary-fixed-variant": "#004f54",
+                        "secondary": "#d3bbff",
+                        "on-surface": "#e5e2e3",
+                        "background": "#131314",
+                        "outline-variant": "#434656",
+                        "on-secondary": "#3f008d",
+                        "on-secondary-fixed": "#250059",
+                        "tertiary-fixed": "#7df4ff",
+                        "primary-fixed-dim": "#b8c3ff",
+                        "surface-dim": "#131314",
+                        "on-primary-fixed-variant": "#0035be",
+                        "on-tertiary-fixed": "#002022",
+                        "inverse-on-surface": "#313031",
+                        "secondary-fixed-dim": "#d3bbff",
+                        "primary": "#b8c3ff",
+                        "on-secondary-fixed-variant": "#5b00c5",
+                        "surface-container": "#201f20",
+                        "surface": "#131314",
+                        "surface-container-low": "#1c1b1c",
+                        "on-tertiary-container": "#c4faff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "1rem",
+                        "full": "9999px"
+                    },
+                    "fontFamily": {
+                        "headline": ["Space Grotesk"],
+                        "body": ["Manrope"],
+                        "label": ["Inter"]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        body { background-color: #131314; color: #e5e2e3; font-family: 'Manrope', sans-serif; }
+        .glass-panel { background: rgba(53, 52, 54, 0.4); backdrop-filter: blur(20px); }
+        .text-glow { text-shadow: 0 0 20px rgba(0, 219, 233, 0.4); }
+        .bloom-primary { box-shadow: 0 0 40px rgba(46, 91, 255, 0.2); }
+        .bloom-tertiary { box-shadow: 0 0 30px rgba(0, 219, 233, 0.15); }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body class="selection:bg-tertiary/30 selection:text-tertiary-fixed">
+<!-- Top Navigation -->
+<header class="fixed top-0 w-full z-50 bg-zinc-950/40 backdrop-blur-xl shadow-[0_24px_48px_rgba(0,0,0,0.5)]">
+<nav class="flex justify-between items-center px-8 py-4 max-w-screen-2xl mx-auto">
+<div class="text-2xl font-black tracking-tighter text-zinc-100 font-headline">Z-Level</div>
+<div class="hidden md:flex gap-8 items-center">
+<a class="font-['Space_Grotesk'] tracking-tight font-bold uppercase text-xs text-indigo-300 border-b border-indigo-500/50 pb-1" href="#">Product</a>
+<a class="font-['Space_Grotesk'] tracking-tight font-bold uppercase text-xs text-zinc-400 hover:text-zinc-100 transition-colors" href="#">Use Cases</a>
+<a class="font-['Space_Grotesk'] tracking-tight font-bold uppercase text-xs text-zinc-400 hover:text-zinc-100 transition-colors" href="#">Pricing</a>
+</div>
+<div class="flex items-center gap-6">
+<button class="bg-gradient-to-br from-primary to-primary-container px-6 py-2 rounded text-on-primary font-bold text-sm tracking-tight active:scale-95 transition-all duration-200">Start Building</button>
+</div>
+</nav>
+</header>
+<!-- Hero Section -->
+<section class="relative min-h-screen flex items-center justify-center pt-32 pb-20 overflow-hidden">
+<!-- Background 3D Elements Placeholder -->
+<div class="absolute inset-0 z-0">
+<div class="absolute top-1/4 left-1/4 w-[500px] h-[500px] bg-primary/10 blur-[120px] rounded-full"></div>
+<div class="absolute bottom-1/4 right-1/4 w-[600px] h-[600px] bg-secondary-container/10 blur-[150px] rounded-full"></div>
+<div class="absolute inset-0 opacity-20 pointer-events-none" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCXqaCXOTb1sfU28RGaAWcYaVIjazK6VGuIID8I-kDQANq5IbnLRpbQ96As5bbiqfomKVY0Bw7D7IS9xzb-703LLh5eFZGZtVkt38LBP1-kWmLTmSroWOsY9WROSg5b2YXazt6NxvrMaMV19sqFI-SfgVTyYWYqTRU6xn3wTCXLRIPaFnsD5Mj1pKVgU1tfPlxem0FIJX6OYIsaSl77x3mGDgTqeY0GVjPEHNBpRN644kh6LRVUggNo_jlObKBQ3aUZWkoiCyBIMw');"></div>
+</div>
+<div class="relative z-10 max-w-7xl mx-auto px-8 text-center">
+<span class="font-label text-[10px] tracking-[0.2em] uppercase text-tertiary mb-6 block font-black">AI-Powered Spatial Design</span>
+<h1 class="font-headline font-black text-6xl md:text-8xl tracking-tighter leading-[0.9] mb-8 max-w-5xl mx-auto">
+                Prompt the site.<br/>Own the <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary via-tertiary to-secondary">dimension.</span>
+</h1>
+<p class="font-body text-xl text-on-surface-variant max-w-2xl mx-auto mb-12 font-light">
+                Type a vision. Z-Level turns it into a cinematic, depth-rich website in minutes. Moving beyond flat web experiences into the future of digital architecture.
+            </p>
+<!-- Advanced Prompt Interface -->
+<div class="max-w-4xl mx-auto glass-panel p-2 rounded-xl bloom-primary border border-outline-variant/10">
+<div class="flex flex-col md:flex-row gap-2">
+<div class="flex-1 relative">
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-tertiary opacity-50">auto_awesome</span>
+<input class="w-full bg-surface-container-lowest border-none rounded-lg pl-12 py-5 text-on-surface placeholder:text-zinc-600 focus:ring-1 focus:ring-tertiary" placeholder="A brutalist fashion portfolio for a Neo-Tokyo designer..." type="text"/>
+</div>
+<button class="bg-primary text-on-primary font-bold px-8 py-4 rounded-lg flex items-center justify-center gap-2 hover:bg-primary-fixed-dim transition-all active:scale-95">
+                        Generate <span class="material-symbols-outlined text-sm">bolt</span>
+</button>
+</div>
+<div class="flex flex-wrap gap-2 mt-4 px-2 pb-2">
+<span class="font-label text-[9px] uppercase text-zinc-500 font-bold self-center mr-2">Styles:</span>
+<button class="px-3 py-1 bg-surface-container-high rounded-full text-[10px] font-bold text-tertiary border border-tertiary/20">Studio</button>
+<button class="px-3 py-1 bg-surface-container rounded-full text-[10px] font-bold text-zinc-400 hover:text-white transition-colors">Fashion</button>
+<button class="px-3 py-1 bg-surface-container rounded-full text-[10px] font-bold text-zinc-400 hover:text-white transition-colors">Launch</button>
+<button class="px-3 py-1 bg-surface-container rounded-full text-[10px] font-bold text-zinc-400 hover:text-white transition-colors">Noir</button>
+<button class="px-3 py-1 bg-surface-container rounded-full text-[10px] font-bold text-zinc-400 hover:text-white transition-colors">Chrome</button>
+<button class="px-3 py-1 bg-surface-container rounded-full text-[10px] font-bold text-zinc-400 hover:text-white transition-colors">Nebula</button>
+<button class="px-3 py-1 bg-surface-container rounded-full text-[10px] font-bold text-zinc-400 hover:text-white transition-colors">Editorial</button>
+</div>
+</div>
+<!-- Floating Frames Visual -->
+<div class="mt-24 grid grid-cols-12 gap-6 relative">
+<div class="col-span-8 bg-surface-container-low rounded-xl aspect-video overflow-hidden border border-outline-variant/10 shadow-2xl group transition-transform hover:scale-[1.01] hover:-rotate-1">
+<img class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700" data-alt="ultra-modern minimalist spatial website design showing 3D geometry floating in obsidian space with thin cobalt accents" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCa3dLxDJ4ggLgHOCAn9Ag0gj9VnTXwPeLXG4T_EDnFuBdxWIAUGje46VX_BzJIvtRm2Wu8CDh8TPhmLha2d3QaUSR6siOq1vz5__IiSe-cFDA8zRenWzZByeGurHC5Q7ApD5hpU4cU5aZvXudsSYjTwdUozr8VtGJzDCLzUwr9wXkGW8KWguxZCt0X7RL2uIQScf0S2_sO7Bc6esQy3CpnaxdzUQK00_h3jw9ORpQCuHuuiloKo50C7aLQRm6hGL8clWN4xziLeg"/>
+</div>
+<div class="col-span-4 flex flex-col gap-6 pt-12">
+<div class="bg-surface-container-highest rounded-xl h-48 overflow-hidden border border-outline-variant/10 rotate-3 hover:rotate-0 transition-transform shadow-2xl">
+<img class="w-full h-full object-cover" data-alt="luxury skincare brand 3D website concept with frosted glass panels and soft volumetric lighting on a dark background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDrbYhV0W0AVUMoCSPFu82tqbRSFl53I9JnKz-UZeFTs2v0URHCdPRXuLYQCk2GS0HHtssoX9addp4LsqbxQUnJkyWseBR2y95cnFhKMI2WSzPxvn56gQK0vGUZOju8knTyYUpogryI-grUw-aEbfE3kEdjhFTgICYcN2DPrYQaPs4uq_fixFgSqPiZbP3bLXJukLqIAVDTwoA_PIj5g1j0xYKUej9NWS_vBsRKjqgqy_XSvtUEeErU8nLXJGtGLRcYKMPIe8Yt7A"/>
+</div>
+<div class="bg-surface-container-high rounded-xl h-48 overflow-hidden border border-outline-variant/10 -rotate-2 hover:rotate-0 transition-transform shadow-2xl">
+<div class="absolute inset-0 bg-gradient-to-t from-zinc-950 to-transparent p-6 flex flex-col justify-end">
+<div class="flex gap-1 mb-2">
+<div class="w-2 h-2 rounded-full bg-tertiary"></div>
+<div class="w-2 h-2 rounded-full bg-surface-variant"></div>
+<div class="w-2 h-2 rounded-full bg-surface-variant"></div>
+</div>
+<p class="font-label text-[10px] uppercase tracking-widest text-zinc-400">Viewport HUD Active</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Social Proof -->
+<section class="bg-surface-container-low py-12 border-y border-outline-variant/5">
+<div class="max-w-7xl mx-auto px-8">
+<p class="text-center font-label text-[11px] tracking-[0.3em] uppercase text-zinc-500 mb-8 font-bold">Built for the future-proofed industry</p>
+<div class="flex flex-wrap justify-center gap-12 md:gap-24 opacity-30 grayscale contrast-125">
+<span class="text-2xl font-headline font-black tracking-tighter">STUDIO_X</span>
+<span class="text-2xl font-headline font-black tracking-tighter">PRISMA</span>
+<span class="text-2xl font-headline font-black tracking-tighter">ALT_MODA</span>
+<span class="text-2xl font-headline font-black tracking-tighter">VELOCITY</span>
+<span class="text-2xl font-headline font-black tracking-tighter">DEEP_LAB</span>
+</div>
+</div>
+</section>
+<!-- How it Works -->
+<section class="py-32">
+<div class="max-w-7xl mx-auto px-8">
+<div class="mb-20 text-center">
+<span class="font-label text-[10px] tracking-[0.2em] uppercase text-primary mb-4 block font-bold">Architecture</span>
+<h2 class="font-headline text-5xl font-black tracking-tight">The Blueprint of Creation</h2>
+</div>
+<div class="grid md:grid-cols-3 gap-8">
+<div class="p-10 bg-surface-container border border-outline-variant/5 rounded-xl hover:bg-surface-container-high transition-colors group">
+<div class="mb-8 w-12 h-12 flex items-center justify-center bg-surface-container-low rounded-lg text-tertiary shadow-lg group-hover:bloom-tertiary">
+<span class="material-symbols-outlined text-3xl" data-weight="fill">edit_note</span>
+</div>
+<h3 class="font-headline text-2xl font-bold mb-4">Prompt your vision</h3>
+<p class="font-body text-zinc-400 leading-relaxed text-sm">Describe your project, brand tone, and functional requirements. Our AI understands spatial intent, not just keywords.</p>
+</div>
+<div class="p-10 bg-surface-container border border-outline-variant/5 rounded-xl hover:bg-surface-container-high transition-colors group">
+<div class="mb-8 w-12 h-12 flex items-center justify-center bg-surface-container-low rounded-lg text-primary shadow-lg group-hover:bloom-primary">
+<span class="material-symbols-outlined text-3xl" data-weight="fill">architecture</span>
+</div>
+<h3 class="font-headline text-2xl font-bold mb-4">Z-Level builds depth</h3>
+<p class="font-body text-zinc-400 leading-relaxed text-sm">Our engine generates a multi-dimensional structure with interactive depth, parallax layers, and cinematic lighting.</p>
+</div>
+<div class="p-10 bg-surface-container border border-outline-variant/5 rounded-xl hover:bg-surface-container-high transition-colors group">
+<div class="mb-8 w-12 h-12 flex items-center justify-center bg-surface-container-low rounded-lg text-secondary shadow-lg group-hover:shadow-secondary/20">
+<span class="material-symbols-outlined text-3xl" data-weight="fill">rocket_launch</span>
+</div>
+<h3 class="font-headline text-2xl font-bold mb-4">Refine and publish</h3>
+<p class="font-body text-zinc-400 leading-relaxed text-sm">Tweak components in real-time with our spatial HUD. Launch on a globally distributed edge network with one click.</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Premium Feature Grid -->
+<section class="py-32 bg-surface-dim relative">
+<div class="max-w-7xl mx-auto px-8">
+<div class="grid md:grid-cols-4 grid-rows-2 gap-4 h-auto md:h-[600px]">
+<div class="md:col-span-2 md:row-span-2 glass-panel p-10 flex flex-col justify-between border border-outline-variant/10 rounded-xl">
+<div>
+<h4 class="font-headline text-4xl font-black mb-6">Prompt-to-site<br/>Generation</h4>
+<p class="text-zinc-400 max-w-sm">The world's most advanced LLM tailored specifically for 3D layout and cinematic web design.</p>
+</div>
+<div class="h-48 mt-8 bg-surface-container-lowest rounded-lg border border-outline-variant/20 overflow-hidden">
+<img class="w-full h-full object-cover opacity-50 mix-blend-screen" data-alt="abstract procedural 3D wireframe terrain representing a digital architecture under construction" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDnT5s7L8TlQmfJk8cuUMnU-5DRtZ2f3H-O2SepHglsYgovvmyRWvoPUGJw7Oc-_NpRPO7VtxK40UKzVicY2X2UGeM9ilZQoQRr1PmUuEDDXpWtiU7uik2K220rVWpS5EHucBkY9E3iJ30eVgcC6Xw35mEkuSH9VL7WBfwJYQBbbbDGD81aUrLi2d9pNklhhpmc858oluj56JCW-eBzvqSphWnRdj0BPKSjObrkPyLTs21jDTzefRuXHN3FH8tyyYjmqyi3EQ_XDA"/>
+</div>
+</div>
+<div class="md:col-span-1 bg-surface-container-high p-8 flex flex-col gap-4 border border-outline-variant/5 rounded-xl">
+<span class="material-symbols-outlined text-tertiary">layers</span>
+<h5 class="font-bold text-lg">Real 3D depth</h5>
+<p class="text-xs text-zinc-500">True Z-axis movement and intersection between page elements.</p>
+</div>
+<div class="md:col-span-1 bg-surface-container-high p-8 flex flex-col gap-4 border border-outline-variant/5 rounded-xl">
+<span class="material-symbols-outlined text-primary">palette</span>
+<h5 class="font-bold text-lg">Art direction</h5>
+<p class="text-xs text-zinc-500">Curated style presets that ensure high-end aesthetic consistency.</p>
+</div>
+<div class="md:col-span-2 bg-surface-container-low p-8 flex items-center justify-between border border-outline-variant/5 rounded-xl">
+<div class="max-w-[60%]">
+<h5 class="font-bold text-xl mb-2">Motion-rich components</h5>
+<p class="text-xs text-zinc-500">Interaction-triggered animations that feel physical and fluid.</p>
+</div>
+<div class="w-24 h-24 bg-surface-container-highest rounded-full border border-tertiary/20 flex items-center justify-center animate-pulse">
+<span class="material-symbols-outlined text-4xl text-tertiary">play_circle</span>
+</div>
+</div>
+</div>
+<div class="grid md:grid-cols-3 gap-4 mt-4">
+<div class="bg-surface-container p-6 rounded-xl border border-outline-variant/5 flex gap-4 items-start">
+<span class="material-symbols-outlined text-zinc-500">speed</span>
+<div><h6 class="font-bold text-sm">Performance Conscious</h6><p class="text-xs text-zinc-500">Optimized 3D rendering for 60fps.</p></div>
+</div>
+<div class="bg-surface-container p-6 rounded-xl border border-outline-variant/5 flex gap-4 items-start">
+<span class="material-symbols-outlined text-zinc-500">devices</span>
+<div><h6 class="font-bold text-sm">Responsive by Default</h6><p class="text-xs text-zinc-500">Spatial layouts that collapse perfectly.</p></div>
+</div>
+<div class="bg-surface-container p-6 rounded-xl border border-outline-variant/5 flex gap-4 items-start">
+<span class="material-symbols-outlined text-zinc-500">group</span>
+<div><h6 class="font-bold text-sm">Built for Agencies</h6><p class="text-xs text-zinc-500">Multi-user real-time workspace.</p></div>
+</div>
+</div>
+</div>
+</section>
+<!-- Interactive Showcase -->
+<section class="py-32 overflow-hidden">
+<div class="max-w-7xl mx-auto px-8 mb-16">
+<h2 class="font-headline text-4xl font-black tracking-tight mb-4">Generated Masterpieces</h2>
+<p class="text-zinc-500">A glimpse into what's possible with a single prompt.</p>
+</div>
+<div class="flex gap-8 overflow-x-auto px-8 no-scrollbar scroll-smooth">
+<!-- Card 1 -->
+<div class="min-w-[400px] aspect-[4/5] bg-surface-container rounded-2xl relative overflow-hidden group">
+<img class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" data-alt="vogue style fashion website hero section with monochromatic palette and dramatic typography overlays" src="https://lh3.googleusercontent.com/aida-public/AB6AXuArLV9yCv0c0iMzvYJnzCK7L-AHgyu8Rgv3fI8DUOuhBzQLXnUd8NZF49-zj7q_3PsndC9RdsXz4VKF5N1F1VxhyoQEQoFsv71eshPTs6AV9VzVC61T8wJdIlcgxV10vYcd-TbAo2uCsqTeLmT2MoNKZ6SqIO3BEFb6V9tw6VSiA2ycdq_-3Udv9spQQgb4nahVQJ0Hba-Md93A-RsfSIgBbWE4NHuN40fgYBHF1cinnAdawF-lUIviNN-S2NUlngTZA3D7NvzwEw"/>
+<div class="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/20 to-transparent p-10 flex flex-col justify-end">
+<span class="text-tertiary text-[10px] font-black uppercase tracking-widest mb-2">Fashion Launch</span>
+<h4 class="text-3xl font-headline font-black mb-4">Noir Couture</h4>
+<div class="flex gap-2">
+<button class="bg-white/10 backdrop-blur-md px-4 py-2 rounded text-xs font-bold hover:bg-white/20 transition-colors">View Demo</button>
+</div>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="min-w-[400px] aspect-[4/5] bg-surface-container rounded-2xl relative overflow-hidden group">
+<img class="w-full h-full object-cover grayscale transition-transform duration-700 group-hover:scale-110" data-alt="futuristic tech product reveal page with neon blue accents and 3D microchip hardware components" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAYjSR_Rtpqv2yHpF_UVWzHJTJWTFj9FQMgTqycIfcljd6gsEX2_1pvyAPrle72ZVYUd4NruA6lNBeGfwhpxI4iWAgZb0FWpD2qrV_z3OaRdcn4n_KOUiGBhEMgaKBTmkf4h2MoqoZ6Z520RxzAMASS-cA2gsCAu2l2TT9_Vq4McM6A0OOSjHYG7NuHtpj9xzpXQy8d9GNNbXgunWsZ6urwp94FWULnzjPftgH1QxRH1HidjbLp9vP0ItrBIwVwgzqUKfcq6tSe1A"/>
+<div class="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/20 to-transparent p-10 flex flex-col justify-end">
+<span class="text-primary text-[10px] font-black uppercase tracking-widest mb-2">Tech Product</span>
+<h4 class="text-3xl font-headline font-black mb-4">Quantum Hub</h4>
+<div class="flex gap-2">
+<button class="bg-white/10 backdrop-blur-md px-4 py-2 rounded text-xs font-bold hover:bg-white/20 transition-colors">View Demo</button>
+</div>
+</div>
+</div>
+<!-- Card 3 -->
+<div class="min-w-[400px] aspect-[4/5] bg-surface-container rounded-2xl relative overflow-hidden group">
+<img class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" data-alt="luxury architecture studio portfolio with minimalist glass design and bright airy volumetric spaces" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBkP1O0OYB2zBf2hh4RpGXB_aZLcOMq6mdIWVfFZ2FjMp337rhGd_U0KNwE3xf48bp3ir-GYCqSMhuL6qXrq5dcnMaA40tVD-wMhnmVauUlfGEHQedm70oO4wcj_Q0ngwQKtzxU0eLAd2F6TD3zUHr6GGj9lG3HRGAMrT8ujkxop86LOxEFwMXHbYGVB6rvElCB_rwJbdQfR-yNfXuHUE8AQEkqrtAf3i_K39xdpUGjzao7WeRWnr9419Cqzq4sN-NzjpF52PJiTA"/>
+<div class="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/20 to-transparent p-10 flex flex-col justify-end">
+<span class="text-secondary text-[10px] font-black uppercase tracking-widest mb-2">Architecture</span>
+<h4 class="text-3xl font-headline font-black mb-4">Structure_One</h4>
+<div class="flex gap-2">
+<button class="bg-white/10 backdrop-blur-md px-4 py-2 rounded text-xs font-bold hover:bg-white/20 transition-colors">View Demo</button>
+</div>
+</div>
+</div>
+<!-- Card 4 -->
+<div class="min-w-[400px] aspect-[4/5] bg-surface-container rounded-2xl relative overflow-hidden group">
+<img class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" data-alt="luxury skincare brand website with fluid organic shapes and soft glowing pastel lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAcsUQeV-u0pFjMbE_zlFG5KaWvD2uLh5ZdzQtXJb8r6P7vM88wPitD-960btdHx-JZ3VVk4WU1213XcyOCyOeGIvG08MpwquastBNOunb-lvN5Vl_uhYH2cpAzJUDzfBJnP3lVGutdbGnBBlh9LSNd4Yttsc2rXtn5z5LPSba8aLaIlVZZi0qaRnAf2yv8nfpeb6AZ1ICOvsff3fghUNKo1B9ZwiSjJm3ObhOTsLER8hiosrGgmObDZMwz6q_WFzngerEBDGIIpQ"/>
+<div class="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/20 to-transparent p-10 flex flex-col justify-end">
+<span class="text-tertiary text-[10px] font-black uppercase tracking-widest mb-2">Luxury Brand</span>
+<h4 class="text-3xl font-headline font-black mb-4">Lumia Skin</h4>
+<div class="flex gap-2">
+<button class="bg-white/10 backdrop-blur-md px-4 py-2 rounded text-xs font-bold hover:bg-white/20 transition-colors">View Demo</button>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Why Z-Level Feels Different -->
+<section class="py-32 bg-surface-container-low">
+<div class="max-w-7xl mx-auto px-8 flex flex-col md:flex-row items-center gap-20">
+<div class="md:w-1/2">
+<span class="font-label text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-6 block font-bold">Beyond Templates</span>
+<h2 class="font-headline text-5xl font-black tracking-tight leading-tight mb-8">
+                    Stop building flat.<br/>Start building <span class="text-tertiary">worlds.</span>
+</h2>
+<div class="space-y-10">
+<div class="flex gap-6">
+<div class="flex-shrink-0 w-1 bg-gradient-to-b from-tertiary to-transparent rounded-full"></div>
+<div>
+<h5 class="font-bold text-xl mb-2 italic">Visual Taste Over Rules</h5>
+<p class="text-sm text-zinc-400">Standard builders follow grid rules. Z-Level follows art direction. It understands negative space, depth-of-field, and visual hierarchy like a world-class designer.</p>
+</div>
+</div>
+<div class="flex gap-6">
+<div class="flex-shrink-0 w-1 bg-gradient-to-b from-primary to-transparent rounded-full"></div>
+<div>
+<h5 class="font-bold text-xl mb-2 italic">Physical Presence</h5>
+<p class="text-sm text-zinc-400">Pages aren't just scrolls. They are environments. Layers respond to cursor movement and gravity, creating a sense of weight and premium physicality.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="md:w-1/2 relative">
+<div class="aspect-square bg-surface-container-highest rounded-2xl overflow-hidden border border-outline-variant/20 relative shadow-2xl">
+<img class="w-full h-full object-cover" data-alt="close up of a beautiful fluid 3D glass sculpture with complex light refraction and deep ultraviolet shadows" src="https://lh3.googleusercontent.com/aida-public/AB6AXuACNyzIfsA5yX6ZskU9l7kc5eZ6hXxABe4etLjEURaE6GAY8Tsslh3Fe5eIRCRGSD0IidlN8Xu9nNmmXlx4fue4iDXk7AIm1wznHvclK5sAUUFfWWlHwn4ZCYnVt03X1-E8FMP7Hk7Fz7WAbLIcSGrmeuNEDj0HKAHo0XziYmJ2joAPFIbFWmmAXIrXV-VDPV4MY1YUENHccfMQlIGuqJ7vCmeEBWlOqMlX0oJQlcpdsv_BInKz1BM4FKt8I0W0-pKwQsfjrlsJ8A"/>
+<div class="absolute inset-0 glass-panel flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity duration-500">
+<p class="font-headline font-black text-2xl">INTENTIONAL DEPTH</p>
+</div>
+</div>
+<div class="absolute -bottom-10 -right-10 w-48 h-48 bg-tertiary/20 blur-[60px] rounded-full z-0"></div>
+</div>
+</div>
+</section>
+<!-- Use Cases Grid -->
+<section class="py-32">
+<div class="max-w-7xl mx-auto px-8">
+<h2 class="font-headline text-center text-4xl font-black mb-16">Built for the Elite</h2>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+<div class="p-8 bg-surface-container-low border border-outline-variant/10 rounded-lg hover:border-tertiary/30 transition-all text-center group">
+<span class="material-symbols-outlined mb-4 text-zinc-600 group-hover:text-tertiary">person_outline</span>
+<h6 class="font-bold text-sm uppercase tracking-widest">Founders</h6>
+</div>
+<div class="p-8 bg-surface-container-low border border-outline-variant/10 rounded-lg hover:border-primary/30 transition-all text-center group">
+<span class="material-symbols-outlined mb-4 text-zinc-600 group-hover:text-primary">brush</span>
+<h6 class="font-bold text-sm uppercase tracking-widest">Studios</h6>
+</div>
+<div class="p-8 bg-surface-container-low border border-outline-variant/10 rounded-lg hover:border-secondary/30 transition-all text-center group">
+<span class="material-symbols-outlined mb-4 text-zinc-600 group-hover:text-secondary">rocket</span>
+<h6 class="font-bold text-sm uppercase tracking-widest">Launches</h6>
+</div>
+<div class="p-8 bg-surface-container-low border border-outline-variant/10 rounded-lg hover:border-tertiary/30 transition-all text-center group">
+<span class="material-symbols-outlined mb-4 text-zinc-600 group-hover:text-tertiary">diamond</span>
+<h6 class="font-bold text-sm uppercase tracking-widest">Luxury</h6>
+</div>
+<div class="p-8 bg-surface-container-low border border-outline-variant/10 rounded-lg hover:border-primary/30 transition-all text-center group">
+<span class="material-symbols-outlined mb-4 text-zinc-600 group-hover:text-primary">album</span>
+<h6 class="font-bold text-sm uppercase tracking-widest">Drops</h6>
+</div>
+<div class="p-8 bg-surface-container-low border border-outline-variant/10 rounded-lg hover:border-secondary/30 transition-all text-center group">
+<span class="material-symbols-outlined mb-4 text-zinc-600 group-hover:text-secondary">campaign</span>
+<h6 class="font-bold text-sm uppercase tracking-widest">Agencies</h6>
+</div>
+<div class="p-8 bg-surface-container-low border border-outline-variant/10 rounded-lg hover:border-tertiary/30 transition-all text-center group">
+<span class="material-symbols-outlined mb-4 text-zinc-600 group-hover:text-tertiary">contact_page</span>
+<h6 class="font-bold text-sm uppercase tracking-widest">Portfolios</h6>
+</div>
+<div class="p-8 bg-surface-container-low border border-outline-variant/10 rounded-lg hover:border-primary/30 transition-all text-center group">
+<span class="material-symbols-outlined mb-4 text-zinc-600 group-hover:text-primary">business_center</span>
+<h6 class="font-bold text-sm uppercase tracking-widest">Brands</h6>
+</div>
+</div>
+</div>
+</section>
+<!-- Testimonials -->
+<section class="py-32 bg-surface-dim">
+<div class="max-w-7xl mx-auto px-8 grid md:grid-cols-3 gap-12">
+<div class="flex flex-col gap-6 p-8 glass-panel border border-outline-variant/5 rounded-xl">
+<div class="flex text-tertiary gap-1">
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">star</span>
+</div>
+<p class="font-body text-lg italic leading-relaxed">"It feels like having a world-class digital art director on demand. The spatial depth is something I've never seen in a web builder."</p>
+<div class="mt-4 flex items-center gap-4">
+<div class="w-10 h-10 bg-zinc-800 rounded-full"></div>
+<div>
+<p class="font-bold text-sm">Marcus Volkov</p>
+<p class="text-xs text-zinc-500 uppercase tracking-tighter">Creative Director, NeoLab</p>
+</div>
+</div>
+</div>
+<div class="flex flex-col gap-6 p-8 glass-panel border border-outline-variant/5 rounded-xl md:translate-y-12">
+<div class="flex text-primary gap-1">
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">star</span>
+</div>
+<p class="font-body text-lg italic leading-relaxed">"We launched our luxury skincare brand in 20 minutes. The conversion rate was 40% higher than our previous flat site."</p>
+<div class="mt-4 flex items-center gap-4">
+<div class="w-10 h-10 bg-zinc-800 rounded-full"></div>
+<div>
+<p class="font-bold text-sm">Elena Ross</p>
+<p class="text-xs text-zinc-500 uppercase tracking-tighter">Founder, Lumia</p>
+</div>
+</div>
+</div>
+<div class="flex flex-col gap-6 p-8 glass-panel border border-outline-variant/5 rounded-xl">
+<div class="flex text-secondary gap-1">
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">star</span>
+</div>
+<p class="font-body text-lg italic leading-relaxed">"Prompting is the new coding. Z-Level makes us 10x faster without sacrificing the high-end editorial feel our clients demand."</p>
+<div class="mt-4 flex items-center gap-4">
+<div class="w-10 h-10 bg-zinc-800 rounded-full"></div>
+<div>
+<p class="font-bold text-sm">Julian Cho</p>
+<p class="text-xs text-zinc-500 uppercase tracking-tighter">Lead Dev, Prism Agency</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Pricing -->
+<section class="py-32">
+<div class="max-w-7xl mx-auto px-8">
+<div class="text-center mb-20">
+<h2 class="font-headline text-5xl font-black mb-4">Invest in the Third Dimension</h2>
+<p class="text-zinc-500">Scale as your vision grows.</p>
+</div>
+<div class="grid md:grid-cols-3 gap-8">
+<!-- Starter -->
+<div class="p-10 bg-surface-container-low border border-outline-variant/10 rounded-xl flex flex-col justify-between">
+<div>
+<h4 class="font-headline text-xl font-bold mb-2">Starter</h4>
+<div class="flex items-baseline gap-2 mb-8">
+<span class="text-4xl font-black">$0</span>
+<span class="text-zinc-500 text-sm">/ mo</span>
+</div>
+<ul class="space-y-4 text-sm text-zinc-400">
+<li class="flex items-center gap-2"><span class="material-symbols-outlined text-xs text-tertiary">check_circle</span> 3 Projects</li>
+<li class="flex items-center gap-2"><span class="material-symbols-outlined text-xs text-tertiary">check_circle</span> Core Spatial Engine</li>
+<li class="flex items-center gap-2"><span class="material-symbols-outlined text-xs text-tertiary">check_circle</span> Z-Level Subdomain</li>
+</ul>
+</div>
+<button class="mt-12 w-full py-4 border border-outline-variant/20 rounded font-bold text-xs uppercase tracking-widest hover:bg-white/5 transition-colors">Get Started</button>
+</div>
+<!-- Pro -->
+<div class="p-10 bg-surface-container border border-tertiary/20 rounded-xl flex flex-col justify-between relative bloom-tertiary overflow-hidden">
+<div class="absolute top-4 right-4 bg-tertiary text-on-tertiary text-[8px] font-black px-2 py-1 rounded uppercase">Most Popular</div>
+<div>
+<h4 class="font-headline text-xl font-bold mb-2">Pro</h4>
+<div class="flex items-baseline gap-2 mb-8">
+<span class="text-4xl font-black">$49</span>
+<span class="text-zinc-500 text-sm">/ mo</span>
+</div>
+<ul class="space-y-4 text-sm text-zinc-200">
+<li class="flex items-center gap-2"><span class="material-symbols-outlined text-xs text-tertiary">check_circle</span> Unlimited Projects</li>
+<li class="flex items-center gap-2"><span class="material-symbols-outlined text-xs text-tertiary">check_circle</span> Premium Art Direction</li>
+<li class="flex items-center gap-2"><span class="material-symbols-outlined text-xs text-tertiary">check_circle</span> Custom Domains</li>
+<li class="flex items-center gap-2"><span class="material-symbols-outlined text-xs text-tertiary">check_circle</span> High-Res Exports</li>
+</ul>
+</div>
+<button class="mt-12 w-full py-4 bg-tertiary text-on-tertiary rounded font-bold text-xs uppercase tracking-widest active:scale-95 transition-all">Go Pro</button>
+</div>
+<!-- Studio -->
+<div class="p-10 bg-surface-container-low border border-primary/20 rounded-xl flex flex-col justify-between relative bloom-primary overflow-hidden">
+<div class="absolute top-4 right-4 bg-primary text-on-primary text-[8px] font-black px-2 py-1 rounded uppercase">Scale</div>
+<div>
+<h4 class="font-headline text-xl font-bold mb-2">Studio</h4>
+<div class="flex items-baseline gap-2 mb-8">
+<span class="text-4xl font-black">$199</span>
+<span class="text-zinc-500 text-sm">/ mo</span>
+</div>
+<ul class="space-y-4 text-sm text-zinc-400">
+<li class="flex items-center gap-2"><span class="material-symbols-outlined text-xs text-primary">check_circle</span> Agency Workspace</li>
+<li class="flex items-center gap-2"><span class="material-symbols-outlined text-xs text-primary">check_circle</span> White-label Dashboard</li>
+<li class="flex items-center gap-2"><span class="material-symbols-outlined text-xs text-primary">check_circle</span> Priority Support</li>
+<li class="flex items-center gap-2"><span class="material-symbols-outlined text-xs text-primary">check_circle</span> Custom 3D Components</li>
+</ul>
+</div>
+<button class="mt-12 w-full py-4 bg-primary text-on-primary rounded font-bold text-xs uppercase tracking-widest active:scale-95 transition-all">Contact Sales</button>
+</div>
+</div>
+</div>
+</section>
+<!-- FAQ -->
+<section class="py-32 bg-surface-dim">
+<div class="max-w-3xl mx-auto px-8">
+<h2 class="font-headline text-center text-4xl font-black mb-16 italic">System Queries</h2>
+<div class="space-y-4">
+<details class="group glass-panel rounded-lg border border-outline-variant/10 overflow-hidden">
+<summary class="list-none p-6 flex justify-between items-center cursor-pointer font-bold text-on-surface-variant hover:text-white transition-colors">
+                        Can I export the code?
+                        <span class="material-symbols-outlined group-open:rotate-180 transition-transform">expand_more</span>
+</summary>
+<div class="p-6 pt-0 text-sm text-zinc-500 leading-relaxed">
+                        Yes, Studio users can export highly optimized React and Three.js code directly. All site performance is pre-bundled for high-speed delivery.
+                    </div>
+</details>
+<details class="group glass-panel rounded-lg border border-outline-variant/10 overflow-hidden">
+<summary class="list-none p-6 flex justify-between items-center cursor-pointer font-bold text-on-surface-variant hover:text-white transition-colors">
+                        Is it mobile responsive?
+                        <span class="material-symbols-outlined group-open:rotate-180 transition-transform">expand_more</span>
+</summary>
+<div class="p-6 pt-0 text-sm text-zinc-500 leading-relaxed">
+                        Absolutely. Z-Level uses a "Spatial Responsive" system where 3D depth layers automatically pivot and scale for mobile viewports while maintaining cinematic quality.
+                    </div>
+</details>
+<details class="group glass-panel rounded-lg border border-outline-variant/10 overflow-hidden">
+<summary class="list-none p-6 flex justify-between items-center cursor-pointer font-bold text-on-surface-variant hover:text-white transition-colors">
+                        Do I need 3D design skills?
+                        <span class="material-symbols-outlined group-open:rotate-180 transition-transform">expand_more</span>
+</summary>
+<div class="p-6 pt-0 text-sm text-zinc-500 leading-relaxed">
+                        Zero skills required. Our AI acts as the architect and developer. You just act as the visionary director.
+                    </div>
+</details>
+</div>
+</div>
+</section>
+<!-- Final CTA -->
+<section class="relative py-40 overflow-hidden text-center">
+<div class="absolute inset-0 z-0">
+<img class="w-full h-full object-cover opacity-20" data-alt="deep indigo and black abstract smoke texture with soft cinematic lighting and high contrast" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA4gt_LaWiKz1y9k7U1AWMkoPnSVCmyDSo-bp73pHcugelvdWa641o81pk0HHLjmZdJWUazbUjxv-BFQTgQXJi16FkcKAixSWKH3bH4N-6zxG5Znps7L5EP69XA6aQQ5OUPFqx1iAue3vn4mm-TViFP4JPPxRFmQlzDsBoP-vwIF7k2zTIYVWPouy7ZPVjAlQ2xm-_KrQsWiFKjIyKNUd0HB_B6A9V_Smc6Cjs-TYajvbV9LJOBF9TyXfAzone2j7cSnCUYiQATag"/>
+<div class="absolute inset-0 bg-gradient-to-t from-background to-transparent"></div>
+</div>
+<div class="relative z-10 max-w-4xl mx-auto px-8">
+<h2 class="font-headline text-5xl md:text-7xl font-black mb-8 leading-[0.9] tracking-tighter">Build your next site on a <span class="italic text-primary">higher plane.</span></h2>
+<p class="text-zinc-400 text-lg mb-12 max-w-xl mx-auto">Join thousands of architects of the new web. No credit card required to start your first vision.</p>
+<div class="flex flex-col md:flex-row gap-4 justify-center">
+<button class="bg-primary text-on-primary font-black px-10 py-5 rounded text-sm uppercase tracking-[0.2em] active:scale-95 transition-all bloom-primary">Start Building Now</button>
+<button class="bg-surface-container-high text-tertiary font-black px-10 py-5 rounded text-sm uppercase tracking-[0.2em] border border-tertiary/10 active:scale-95 transition-all">Request Demo</button>
+</div>
+</div>
+</section>
+<!-- Footer -->
+<footer class="bg-zinc-950 w-full py-20 px-8 border-t border-zinc-800/20">
+<div class="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-12">
+<div class="col-span-2">
+<div class="text-xl font-black text-zinc-100 font-headline mb-6">Z-Level</div>
+<p class="text-zinc-500 text-sm max-w-xs mb-8">Architecting the future of the dimensional web through artificial intelligence and spatial design.</p>
+<div class="flex gap-4">
+<span class="material-symbols-outlined text-zinc-400 hover:text-primary transition-colors cursor-pointer">public</span>
+<span class="material-symbols-outlined text-zinc-400 hover:text-primary transition-colors cursor-pointer">chat</span>
+<span class="material-symbols-outlined text-zinc-400 hover:text-primary transition-colors cursor-pointer">mail</span>
+</div>
+</div>
+<div>
+<h6 class="font-bold text-zinc-100 text-xs uppercase tracking-widest mb-6">Product</h6>
+<ul class="space-y-4 font-['Manrope'] text-sm tracking-wide">
+<li><a class="text-zinc-500 hover:text-indigo-400 transition-colors" href="#">Features</a></li>
+<li><a class="text-zinc-500 hover:text-indigo-400 transition-colors" href="#">Showcase</a></li>
+<li><a class="text-zinc-500 hover:text-indigo-400 transition-colors" href="#">Pricing</a></li>
+<li><a class="text-zinc-500 hover:text-indigo-400 transition-colors" href="#">Releases</a></li>
+</ul>
+</div>
+<div>
+<h6 class="font-bold text-zinc-100 text-xs uppercase tracking-widest mb-6">Use Cases</h6>
+<ul class="space-y-4 font-['Manrope'] text-sm tracking-wide">
+<li><a class="text-zinc-500 hover:text-indigo-400 transition-colors" href="#">Agencies</a></li>
+<li><a class="text-zinc-500 hover:text-indigo-400 transition-colors" href="#">Founders</a></li>
+<li><a class="text-zinc-500 hover:text-indigo-400 transition-colors" href="#">Studios</a></li>
+<li><a class="text-zinc-500 hover:text-indigo-400 transition-colors" href="#">E-commerce</a></li>
+</ul>
+</div>
+<div>
+<h6 class="font-bold text-zinc-100 text-xs uppercase tracking-widest mb-6">Resources</h6>
+<ul class="space-y-4 font-['Manrope'] text-sm tracking-wide">
+<li><a class="text-zinc-500 hover:text-indigo-400 transition-colors" href="#">Docs</a></li>
+<li><a class="text-zinc-500 hover:text-indigo-400 transition-colors" href="#">Blog</a></li>
+<li><a class="text-zinc-500 hover:text-indigo-400 transition-colors" href="#">Community</a></li>
+<li><a class="text-zinc-500 hover:text-indigo-400 transition-colors" href="#">Support</a></li>
+</ul>
+</div>
+<div>
+<h6 class="font-bold text-zinc-100 text-xs uppercase tracking-widest mb-6">Legal</h6>
+<ul class="space-y-4 font-['Manrope'] text-sm tracking-wide">
+<li><a class="text-zinc-500 hover:text-indigo-400 transition-colors" href="#">Privacy</a></li>
+<li><a class="text-zinc-500 hover:text-indigo-400 transition-colors" href="#">Terms</a></li>
+<li><a class="text-zinc-500 hover:text-indigo-400 transition-colors" href="#">Cookies</a></li>
+</ul>
+</div>
+</div>
+<div class="max-w-7xl mx-auto mt-20 pt-8 border-t border-zinc-800/20 text-center">
+<p class="text-zinc-500 text-[10px] uppercase tracking-widest">© 2024 Z-Level Spatial Architect. All rights reserved.</p>
+</div>
+</footer>
+</body></html>

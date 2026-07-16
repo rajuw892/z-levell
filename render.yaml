@@ -1,0 +1,138 @@
+# Render Blueprint — one commit deploys the whole scalable stack.
+#
+# Two services from ONE Dockerfile:
+#   • web    — the Next.js app + published-site router. Autoscales on CPU.
+#   • worker — drains the durable generation queue (ffmpeg + Veo). Scale by
+#              instance count: N workers = N concurrent generations (the
+#              claim_job RPC uses FOR UPDATE SKIP LOCKED, so they never collide).
+#
+# Data tier (Postgres, Storage, the job queue itself) is Supabase — already
+# managed and scalable, so nothing to provision here.
+#
+# Secrets (sync:false) are filled once in the Render dashboard; non-secret
+# config is inline. NEXT_PUBLIC_* are also passed as Docker build args by Render
+# (the Dockerfile declares matching ARGs) so they get inlined into the bundle.
+#
+# To start with the SIMPLEST possible setup: delete the `worker` service below
+# and set the web service's ZLEVEL_INLINE_WORKER to "1" — one box does both.
+# Split them back out (web=0, worker on) the moment generation load grows.
+
+services:
+  # ─────────────────────────── WEB ───────────────────────────
+  - type: web
+    name: zlevel-web
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: standard            # 2 GB / 1 CPU. Bump for more headroom.
+    healthCheckPath: /api/health   # lightweight liveness probe (not the heavy marketing page)
+    dockerCommand: sh -c 'ZLEVEL_INLINE_WORKER=0 pnpm exec next start -H 0.0.0.0 -p $PORT'
+    scaling:
+      minInstances: 1
+      maxInstances: 5
+      targetCPUPercent: 65
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: STORAGE_DRIVER
+        value: supabase
+      - key: SUPABASE_STORAGE_BUCKET
+        value: project-assets
+      - key: GOOGLE_CLOUD_LOCATION
+        value: us-central1
+      - key: NEXT_PUBLIC_SITE_ZONE
+        value: zlevel.app          # ← your publish zone
+      - key: CUSTOM_DOMAIN_CNAME_TARGET
+        value: zlevel-web.onrender.com   # ← target customers CNAME to
+      # Public (also consumed as build args). Not secret.
+      - key: NEXT_PUBLIC_SUPABASE_URL
+        sync: false
+      - key: NEXT_PUBLIC_SUPABASE_ANON_KEY
+        sync: false
+      - key: NEXT_PUBLIC_APP_URL
+        sync: false
+      - key: NEXT_PUBLIC_SENTRY_DSN
+        sync: false
+      - key: NEXT_PUBLIC_POSTHOG_KEY
+        sync: false
+      - key: NEXT_PUBLIC_POSTHOG_HOST
+        value: https://us.i.posthog.com
+      # Server-only secrets — fill in the dashboard.
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: GCP_SA_JSON                 # full service-account JSON (entrypoint writes it to a file)
+        sync: false
+      - key: GOOGLE_API_KEY
+        sync: false
+      - key: DODO_PAYMENTS_API_KEY
+        sync: false
+      - key: DODO_PAYMENTS_WEBHOOK_SECRET
+        sync: false
+      - key: DODO_PRODUCT_SUB_BASIC
+        sync: false
+      - key: DODO_PRODUCT_SUB_STARTER
+        sync: false
+      - key: DODO_PRODUCT_SUB_PRO
+        sync: false
+      - key: DODO_PRODUCT_SUB_STUDIO
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: GITHUB_OAUTH_CLIENT_ID
+        sync: false
+      - key: GITHUB_OAUTH_CLIENT_SECRET
+        sync: false
+      - key: GITHUB_OAUTH_REDIRECT_URI
+        sync: false
+      - key: BREVO_API_KEY
+        sync: false
+      - key: EMAIL_FROM
+        sync: false
+      - key: SENTRY_DSN
+        sync: false
+
+  # ────────────────────────── WORKER ─────────────────────────
+  - type: worker
+    name: zlevel-worker
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: pro                 # 4 GB / 2 CPU — ffmpeg + Veo are CPU/RAM heavy.
+    numInstances: 1           # ← bump for more concurrent generations.
+    # Render doesn't HTTP-health-check `type: worker` services, so liveness is
+    # handled in-process: instrumentation.ts supervises runWorkerLoop and
+    # restarts it on crash. /api/health (this image serves it too) reports the
+    # loop's freshness for an external uptime monitor if you want one.
+    dockerCommand: sh -c 'ZLEVEL_INLINE_WORKER=1 pnpm exec next start -H 0.0.0.0 -p 3000'
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: ZLEVEL_INLINE_WORKER
+        value: "1"
+      - key: STORAGE_DRIVER
+        value: supabase
+      - key: SUPABASE_STORAGE_BUCKET
+        value: project-assets
+      - key: GOOGLE_CLOUD_LOCATION
+        value: us-central1
+      - key: NEXT_PUBLIC_SITE_ZONE
+        value: zlevel.app
+      # The worker hits Supabase, Vertex, Resend — same secrets as web.
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: NEXT_PUBLIC_SUPABASE_URL
+        sync: false
+      - key: NEXT_PUBLIC_SUPABASE_ANON_KEY
+        sync: false
+      - key: GCP_SA_JSON
+        sync: false
+      - key: GOOGLE_API_KEY
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: BREVO_API_KEY
+        sync: false
+      - key: EMAIL_FROM
+        sync: false
+      - key: SENTRY_DSN
+        sync: false

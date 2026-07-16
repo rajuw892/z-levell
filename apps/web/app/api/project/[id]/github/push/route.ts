@@ -1,0 +1,143 @@
+import { NextRequest, NextResponse } from 'next/server'
+import * as fs from 'fs/promises'
+import * as path from 'path'
+import { createServerSupabase, createAdminSupabase } from '@/lib/supabase/server'
+import { getConnection } from '@/lib/github'
+import { createRepo, pushFiles, type PushableFile } from '@/lib/github-push'
+import { getStorage, scratchDir, generateNextjsProject, buildSceneComponents } from '@zlevel/pipeline'
+import { getPreset } from '@zlevel/style-system'
+import { getEntitlements } from '@/lib/entitlements'
+import { checkRateLimit } from '@/lib/rate-limit'
+import type { ProjectSpec, StylePreset, GeneratedAssets, SceneConfig } from '@zlevel/types'
+
+export const runtime = 'nodejs'
+
+/**
+ * POST /api/project/[id]/github/push
+ *   { repoName: string, isPrivate?: boolean, description?: string }
+ *
+ * Builds the same Next.js export as /api/project/[id]/export?format=nextjs
+ * but instead of streaming a zip, pushes it as one commit to a freshly-
+ * created GitHub repo on the user's account.
+ *
+ * Returns { ok, htmlUrl, cloneUrl, commitSha } on success. On a name
+ * collision GitHub returns 422 — we surface that as 409 with a clear
+ * message so the UI can prompt for a different name.
+ */
+export async function POST(
+  req: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+) {
+  try {
+    const { id } = await params
+    const body = await req.json().catch(() => ({}))
+    const repoName = typeof body.repoName === 'string' ? body.repoName.trim() : ''
+    const isPrivate = !!body.isPrivate
+    const description = typeof body.description === 'string' ? body.description : ''
+
+    if (!/^[a-zA-Z0-9._-]{1,100}$/.test(repoName)) {
+      return NextResponse.json({ error: 'Invalid repo name' }, { status: 400 })
+    }
+
+    // Auth + ownership.
+    const supabase = await createServerSupabase()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return NextResponse.json({ error: 'Authentication required' }, { status: 401 })
+
+    const rl = await checkRateLimit(user.id, 'export')
+    if (!rl.ok) return NextResponse.json({ error: rl.reason, code: 'RATE_LIMITED' }, { status: 429, headers: { 'Retry-After': String(rl.retryAfter) } })
+
+    const admin = createAdminSupabase()
+    const { data: project } = await admin
+      .from('projects')
+      .select('user_id, slug, spec, assets, scene_config, style_preset_id, status')
+      .eq('id', id)
+      .single()
+    if (!project || project.user_id !== user.id) {
+      return NextResponse.json({ error: 'Project not found' }, { status: 404 })
+    }
+    // Pushing to GitHub is a paid feature (Pro+).
+    const { data: planRow } = await admin.from('profiles').select('plan').eq('id', user.id).maybeSingle()
+    if (!getEntitlements((planRow as { plan?: string } | null)?.plan).githubPush) {
+      return NextResponse.json({ error: 'Pushing to GitHub requires a Pro plan.', code: 'UPGRADE_REQUIRED' }, { status: 402 })
+    }
+    if (project.status !== 'complete' && project.status !== 'editing') {
+      return NextResponse.json({ error: 'Project is not ready to push' }, { status: 400 })
+    }
+    if (!project.spec || !project.assets || !project.scene_config) {
+      return NextResponse.json({ error: 'Project is missing data — try regenerating' }, { status: 400 })
+    }
+
+    const conn = await getConnection(user.id)
+    if (!conn) {
+      return NextResponse.json({ error: 'GitHub not connected', code: 'NEEDS_GITHUB' }, { status: 412 })
+    }
+
+    // Build the project files (same as the Next.js zip export).
+    const spec = project.spec as ProjectSpec
+    const assets = project.assets as GeneratedAssets
+    const sceneConfig = project.scene_config as SceneConfig
+    const preset: StylePreset = getPreset(project.style_preset_id ?? 'apex')
+    const sceneFiles = buildSceneComponents(sceneConfig, preset)
+    const { files, copyToPublic } = generateNextjsProject(spec, preset, assets, sceneFiles)
+
+    // Collect binary files. Read scratch first (fast), fall back to Storage.
+    const storage = getStorage()
+    const scratch = scratchDir(id)
+    const binaries: PushableFile[] = []
+    for (const c of copyToPublic) {
+      let data: Buffer | null = null
+      try {
+        data = await fs.readFile(path.join(scratch, c.from.replace(/^.*\//, '')))
+      } catch { /* fall through */ }
+      if (!data) {
+        try {
+          const rel = c.from.replace(/^.*\/([^/]+)$/, '$1')
+          data = await storage.read(id, rel)
+        } catch { continue }
+      }
+      binaries.push({ path: c.to, content: data })
+    }
+
+    const allFiles: PushableFile[] = [
+      ...files.map(f => ({ path: f.path, content: f.content })),
+      ...binaries,
+    ]
+
+    // Create repo, push files.
+    let repo
+    try {
+      repo = await createRepo(conn.access_token, {
+        name: repoName,
+        description: description || `${spec.brandName ?? 'Z-Level site'} — generated by Z-Level`,
+        isPrivate,
+      })
+    } catch (err) {
+      const e = err as { status?: number; message?: string }
+      if (e.status === 422) {
+        return NextResponse.json({ error: 'Repo name already exists or is invalid' }, { status: 409 })
+      }
+      if (e.status === 401) {
+        return NextResponse.json({ error: 'GitHub token expired — reconnect', code: 'NEEDS_GITHUB' }, { status: 412 })
+      }
+      throw err
+    }
+
+    const { commitSha } = await pushFiles(
+      conn.access_token,
+      { owner: repo.owner, name: repo.name, branch: repo.defaultBranch },
+      allFiles,
+      'Initial commit from Z-Level',
+    )
+
+    return NextResponse.json({
+      ok: true,
+      htmlUrl: repo.htmlUrl,
+      cloneUrl: repo.cloneUrl,
+      commitSha,
+    })
+  } catch (err) {
+    console.error('[github/push]', err)
+    return NextResponse.json({ error: (err as Error).message }, { status: 500 })
+  }
+}

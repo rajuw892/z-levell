@@ -1,0 +1,30 @@
+# Dependencies and build output
+node_modules/
+.next/
+.turbo/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+service-account.json
+*.pem
+*.key
+
+# OS / editor noise
+.DS_Store
+*.log
+
+# Local generated media and design references
+perfume-output/
+ref-*.png
+supabase/.temp/
+
+# TypeScript emit accidentally created beside its source
+packages/pipeline/src/vertex-auth.js
+packages/pipeline/src/vertex-auth.js.map
+packages/pipeline/src/vertex-auth.d.ts
+packages/pipeline/src/vertex-auth.d.ts.map
